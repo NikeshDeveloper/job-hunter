@@ -1,0 +1,6 @@
+{
+  "name": "AI Job Hunter Agent",
+  "description": "Production-ready AI-powered Job Hunter Agent for Java Backend Developers with PostgreSQL tracking, Gmail OAuth, APScheduler workflows, Walk-in Calendar, and React Dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

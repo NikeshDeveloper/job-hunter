@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # 1. PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: job_hunter_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: jobhunter
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecretpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/database/schema.sql:/docker-entrypoint-initdb.d/init_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jobhunter"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Redis for Task Queues / Caching
+  redis:
+    image: redis:7-alpine
+    container_name: job_hunter_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # 3. AI Job Hunter Web App & Dashboard
+  agent-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: job_hunter_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:supersecretpassword@postgres:5432/jobhunter
+      REDIS_URL: redis://redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-"YOUR_GEMINI_KEY"}
+      APP_URL: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./resumes:/app/resumes
+      - ./data:/app/data
+
+volumes:
+  postgres_data:
